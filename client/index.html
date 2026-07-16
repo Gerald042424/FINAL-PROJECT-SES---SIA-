@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SES Client</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: #f4f7fb;
+      color: #1f2937;
+    }
+
+    header {
+      background: #0f766e;
+      color: white;
+      padding: 18px 24px;
+    }
+
+    main {
+      max-width: 1080px;
+      margin: 24px auto;
+      padding: 0 16px;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 16px;
+    }
+
+    section {
+      background: white;
+      border: 1px solid #dbe3ec;
+      border-radius: 8px;
+      padding: 16px;
+    }
+
+    label {
+      display: block;
+      margin-top: 10px;
+      font-weight: 700;
+      font-size: 14px;
+    }
+
+    input {
+      width: 100%;
+      box-sizing: border-box;
+      margin-top: 4px;
+      padding: 9px;
+      border: 1px solid #b8c4d2;
+      border-radius: 6px;
+    }
+
+    button {
+      margin-top: 12px;
+      padding: 10px 12px;
+      border: 0;
+      border-radius: 6px;
+      background: #0f766e;
+      color: white;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    button.secondary {
+      background: #334155;
+    }
+
+    pre {
+      white-space: pre-wrap;
+      word-break: break-word;
+      background: #111827;
+      color: #d1fae5;
+      border-radius: 8px;
+      padding: 12px;
+      min-height: 180px;
+      grid-column: 1 / -1;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Student Enrollment System Client</h1>
+  </header>
+
+  <main>
+    <section>
+      <h2>Login</h2>
+      <label>Email</label>
+      <input id="email" value="admin@ses.local">
+      <label>Password</label>
+      <input id="password" type="password" value="password123">
+      <button onclick="login()">Login and Save JWT</button>
+    </section>
+
+    <section>
+      <h2>Students</h2>
+      <button class="secondary" onclick="getStudents()">Load Public Students</button>
+    </section>
+
+    <section>
+      <h2>Create Enrollment</h2>
+      <label>Student ID</label>
+      <input id="studentId" type="number" value="1">
+      <label>Term</label>
+      <input id="term" value="1st Semester">
+      <label>School Year</label>
+      <input id="schoolYear" value="2026-2027">
+      <label>Amount</label>
+      <input id="amount" type="number" value="18500">
+      <button onclick="createEnrollment()">Create Secured Enrollment</button>
+    </section>
+
+    <pre id="output">Output will appear here.</pre>
+  </main>
+
+  <script>
+    let token = '';
+    const enrollmentBase = 'http://localhost:3001';
+
+    function show(data) {
+      document.getElementById('output').textContent = JSON.stringify(data, null, 2);
+    }
+
+    async function requestJson(url, options = {}) {
+      const response = await fetch(url, {
+        ...options,
+        headers: {
+          'Content-Type': 'application/json',
+          ...(options.headers || {})
+        }
+      });
+      const text = await response.text();
+      const data = text ? JSON.parse(text) : null;
+      show({ status: response.status, data });
+      return data;
+    }
+
+    async function login() {
+      const data = await requestJson(`${enrollmentBase}/auth/login`, {
+        method: 'POST',
+        body: JSON.stringify({
+          email: document.getElementById('email').value,
+          password: document.getElementById('password').value
+        })
+      });
+      token = data.token;
+    }
+
+    async function getStudents() {
+      await requestJson(`${enrollmentBase}/students`);
+    }
+
+    async function createEnrollment() {
+      await requestJson(`${enrollmentBase}/enrollments`, {
+        method: 'POST',
+        headers: { Authorization: `Bearer ${token}` },
+        body: JSON.stringify({
+          studentId: Number(document.getElementById('studentId').value),
+          term: document.getElementById('term').value,
+          schoolYear: document.getElementById('schoolYear').value,
+          amount: Number(document.getElementById('amount').value)
+        })
+      });
+    }
+  </script>
+</body>
+</html>

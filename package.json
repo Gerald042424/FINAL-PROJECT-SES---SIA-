@@ -1,0 +1,26 @@
+{
+  "name": "sia-finals-ses",
+  "version": "1.0.0",
+  "description": "Student Enrollment System final integration project with independent services, REST APIs, JWT/API key security, MySQL data stores, and RabbitMQ messaging.",
+  "private": true,
+  "scripts": {
+    "install:all": "npm install",
+    "dev:enrollment": "node enrollment-service/src/server.js",
+    "dev:billing": "node billing-service/src/server.js",
+    "dev:notifications": "node notification-service/src/consumer.js",
+    "dev:all": "concurrently \"npm run dev:billing\" \"npm run dev:enrollment\" \"npm run dev:notifications\"",
+    "test:workflow": "node scripts/test-workflow.js"
+  },
+  "dependencies": {
+    "amqplib": "^0.10.5",
+    "bcryptjs": "^2.4.3",
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.7",
+    "express": "^4.21.2",
+    "jsonwebtoken": "^9.0.2",
+    "mysql2": "^3.12.0"
+  },
+  "devDependencies": {
+    "concurrently": "^9.1.2"
+  }
+}

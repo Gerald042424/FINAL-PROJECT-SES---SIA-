@@ -1,0 +1,382 @@
+{
+  "info": {
+    "name": "SES Finals Integration Project",
+    "_postman_id": "fbcbde81-5fc1-4f1e-b924-3c3b3af8f9db",
+    "description": "Postman collection for the Student Enrollment System final integration project.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "enrollmentBaseUrl",
+      "value": "http://localhost:3001"
+    },
+    {
+      "key": "billingBaseUrl",
+      "value": "http://localhost:3002"
+    },
+    {
+      "key": "token",
+      "value": ""
+    },
+    {
+      "key": "internalApiKey",
+      "value": "change_this_internal_service_key"
+    },
+    {
+      "key": "enrollmentId",
+      "value": "1"
+    },
+    {
+      "key": "billingId",
+      "value": "1"
+    }
+  ],
+  "item": [
+    {
+      "name": "Enrollment Service",
+      "item": [
+        {
+          "name": "Login - Success",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('login succeeded', function () { pm.response.to.have.status(200); });",
+                  "const json = pm.response.json();",
+                  "pm.collectionVariables.set('token', json.token);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"admin@ses.local\",\n  \"password\": \"password123\"\n}"
+            },
+            "url": {
+              "raw": "{{enrollmentBaseUrl}}/auth/login",
+              "host": [
+                "{{enrollmentBaseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "login"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Get Students - Public",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{enrollmentBaseUrl}}/students",
+              "host": [
+                "{{enrollmentBaseUrl}}"
+              ],
+              "path": [
+                "students"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Create Enrollment - Unauthorized",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"studentId\": 1,\n  \"term\": \"1st Semester\",\n  \"schoolYear\": \"2026-2027\",\n  \"amount\": 18500\n}"
+            },
+            "url": {
+              "raw": "{{enrollmentBaseUrl}}/enrollments",
+              "host": [
+                "{{enrollmentBaseUrl}}"
+              ],
+              "path": [
+                "enrollments"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Create Enrollment - Success",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('enrollment created', function () { pm.response.to.have.status(201); });",
+                  "const json = pm.response.json();",
+                  "pm.collectionVariables.set('enrollmentId', json.data.id);",
+                  "if (json.billing && json.billing.data) { pm.collectionVariables.set('billingId', json.billing.data.id); }"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"studentId\": 1,\n  \"term\": \"1st Semester\",\n  \"schoolYear\": \"2026-2027\",\n  \"amount\": 18500\n}"
+            },
+            "url": {
+              "raw": "{{enrollmentBaseUrl}}/enrollments",
+              "host": [
+                "{{enrollmentBaseUrl}}"
+              ],
+              "path": [
+                "enrollments"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Create Enrollment - Invalid Input",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"studentId\": 1\n}"
+            },
+            "url": {
+              "raw": "{{enrollmentBaseUrl}}/enrollments",
+              "host": [
+                "{{enrollmentBaseUrl}}"
+              ],
+              "path": [
+                "enrollments"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Get Enrollment - Success",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{enrollmentBaseUrl}}/enrollments/{{enrollmentId}}",
+              "host": [
+                "{{enrollmentBaseUrl}}"
+              ],
+              "path": [
+                "enrollments",
+                "{{enrollmentId}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Get Enrollment - Not Found",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{enrollmentBaseUrl}}/enrollments/999999",
+              "host": [
+                "{{enrollmentBaseUrl}}"
+              ],
+              "path": [
+                "enrollments",
+                "999999"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Update Enrollment - Success",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"DROPPED\",\n  \"version\": 1\n}"
+            },
+            "url": {
+              "raw": "{{enrollmentBaseUrl}}/enrollments/{{enrollmentId}}",
+              "host": [
+                "{{enrollmentBaseUrl}}"
+              ],
+              "path": [
+                "enrollments",
+                "{{enrollmentId}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Update Enrollment - Version Conflict",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"ENROLLED\",\n  \"version\": 1\n}"
+            },
+            "url": {
+              "raw": "{{enrollmentBaseUrl}}/enrollments/{{enrollmentId}}",
+              "host": [
+                "{{enrollmentBaseUrl}}"
+              ],
+              "path": [
+                "enrollments",
+                "{{enrollmentId}}"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Billing Service",
+      "item": [
+        {
+          "name": "Get Billing By Student",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{billingBaseUrl}}/billing/1",
+              "host": [
+                "{{billingBaseUrl}}"
+              ],
+              "path": [
+                "billing",
+                "1"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Mark Billing Paid - Unauthorized",
+          "request": {
+            "method": "PUT",
+            "header": [],
+            "url": {
+              "raw": "{{billingBaseUrl}}/billing/{{billingId}}/pay",
+              "host": [
+                "{{billingBaseUrl}}"
+              ],
+              "path": [
+                "billing",
+                "{{billingId}}",
+                "pay"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Mark Billing Paid - Success",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "x-api-key",
+                "value": "{{internalApiKey}}"
+              }
+            ],
+            "url": {
+              "raw": "{{billingBaseUrl}}/billing/{{billingId}}/pay",
+              "host": [
+                "{{billingBaseUrl}}"
+              ],
+              "path": [
+                "billing",
+                "{{billingId}}",
+                "pay"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Delete Billing - Not Found",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "x-api-key",
+                "value": "{{internalApiKey}}"
+              }
+            ],
+            "url": {
+              "raw": "{{billingBaseUrl}}/billing/999999",
+              "host": [
+                "{{billingBaseUrl}}"
+              ],
+              "path": [
+                "billing",
+                "999999"
+              ]
+            }
+          }
+        }
+      ]
+    }
+  ]
+}
